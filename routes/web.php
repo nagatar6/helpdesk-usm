@@ -36,5 +36,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/tickets', [TicketApiController::class, 'index'])->name('tickets.index');
         Route::post('/tickets', [TicketApiController::class, 'store'])->name('tickets.store');
         Route::get('/tickets/{ticket}', [TicketApiController::class, 'show'])->name('tickets.show');
+        Route::patch('/tickets/{ticket}/status', [TicketApiController::class, 'updateStatus'])->name('tickets.status');
+        Route::delete('/tickets/{ticket}', [TicketApiController::class, 'destroy'])->name('tickets.destroy');
     });
 });

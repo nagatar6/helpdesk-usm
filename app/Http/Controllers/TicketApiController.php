@@ -18,6 +18,7 @@ class TicketApiController extends Controller
             'status' => $ticket->status,
             'category_id' => $ticket->category_id,
             'category' => $ticket->category->name,
+            'replies_count' => $ticket->replies_count ?? $ticket->replies()->count(),
         ];
     }
 
@@ -31,7 +32,9 @@ class TicketApiController extends Controller
 
         $q = trim($f['q'] ?? '');
 
-        $tickets = $request->user()->tickets()->with('category')
+        $tickets = $request->user()->tickets()
+            ->with('category')
+            ->withCount('replies')
             ->when($q !== '', fn ($query) => $query->where(function ($sub) use ($q) {
                 $sub->where('title', 'like', '%' . $q . '%')
                     ->orWhere('description', 'like', '%' . $q . '%');
@@ -74,5 +77,27 @@ class TicketApiController extends Controller
         $ticket->load('category');
 
         return response()->json(['data' => $this->item($ticket)]);
+    }
+
+    public function updateStatus(Request $request, Ticket $ticket)
+    {
+        Gate::authorize('manage-ticket', $ticket);
+
+        $data = $request->validate([
+            'status' => ['required', 'in:open,in_progress,resolved'],
+        ]);
+
+        $ticket->update(['status' => $data['status']]);
+        $ticket->load('category');
+
+        return response()->json(['data' => $this->item($ticket)]);
+    }
+
+    public function destroy(Ticket $ticket)
+    {
+        Gate::authorize('manage-ticket', $ticket);
+        $ticket->delete();
+
+        return response()->json(['deleted' => true]);
     }
 }

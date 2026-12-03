@@ -38,8 +38,20 @@
             </select>
         </label>
 
+        <label>
+            Filter status
+            <select name="status">
+                <option value="">Semua status</option>
+                @foreach($statusLabels as $key => $label)
+                    <option value="{{ $key }}" @selected(($statusFilter ?? '') === $key)>
+                        {{ $label }}
+                    </option>
+                @endforeach
+            </select>
+        </label>
+
         <button type="submit">Cari / Filter</button>
-        @if($q !== '' || $categoryId)
+        @if($q !== '' || $categoryId || ($statusFilter ?? '') !== '')
             <a href="{{ route('tickets.index') }}">Reset</a>
         @endif
     </form>
