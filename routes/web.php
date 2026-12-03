@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/tickets/{ticket}/replies', [TicketReplyController::class, 'store'])->name('tickets.replies.store');
 
     Route::prefix('api')->name('api.')->group(function () {
+        Route::get('/summary', [TicketApiController::class, 'summary'])->name('summary');
         Route::get('/tickets', [TicketApiController::class, 'index'])->name('tickets.index');
         Route::post('/tickets', [TicketApiController::class, 'store'])->name('tickets.store');
         Route::get('/tickets/{ticket}', [TicketApiController::class, 'show'])->name('tickets.show');

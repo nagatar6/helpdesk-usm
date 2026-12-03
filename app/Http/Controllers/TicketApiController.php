@@ -100,4 +100,26 @@ class TicketApiController extends Controller
 
         return response()->json(['deleted' => true]);
     }
+
+    public function summary(Request $request)
+    {
+        $counts = $request->user()->tickets()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $open = (int) ($counts['open'] ?? 0);
+        $inProgress = (int) ($counts['in_progress'] ?? 0);
+        $resolved = (int) ($counts['resolved'] ?? 0);
+
+        return response()->json([
+            'user' => $request->user()->name,
+            'total' => $open + $inProgress + $resolved,
+            'by_status' => [
+                'open' => $open,
+                'in_progress' => $inProgress,
+                'resolved' => $resolved,
+            ],
+        ]);
+    }
 }
