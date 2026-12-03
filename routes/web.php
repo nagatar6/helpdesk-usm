@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AuthController, TicketApiController, TicketController};
+use App\Http\Controllers\{AuthController, TicketApiController, TicketController, TicketReplyController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('tickets.index'));
@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::get('/profil-pelapor', [TicketController::class, 'profil'])->name('tickets.profil');
     Route::resource('tickets', TicketController::class);
+    Route::post('/tickets/{ticket}/replies', [TicketReplyController::class, 'store'])->name('tickets.replies.store');
 
     Route::prefix('api')->name('api.')->group(function () {
         Route::get('/tickets', [TicketApiController::class, 'index'])->name('tickets.index');

@@ -27,14 +27,17 @@ class TicketController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'status' => ['nullable', 'in:open,in_progress,resolved'],
         ]);
 
         $q = trim($filters['q'] ?? '');
         $categoryId = $filters['category_id'] ?? null;
+        $statusFilter = $filters['status'] ?? null;
 
         $tickets = $request->user()->tickets()->with('category')
             ->when($q !== '', fn ($query) => $query->where('title', 'like', '%' . $q . '%'))
             ->when($categoryId, fn ($query, $id) => $query->where('category_id', $id))
+            ->when($statusFilter, fn ($query, $s) => $query->where('status', $s))
             ->latest()
             ->paginate(5)
             ->withQueryString();
@@ -58,6 +61,7 @@ class TicketController extends Controller
             'q',
             'categories',
             'categoryId',
+            'statusFilter',
             'selectedCategory',
             'statusSummary'
         ));
@@ -101,7 +105,7 @@ class TicketController extends Controller
     public function show(Ticket $ticket)
     {
         Gate::authorize('manage-ticket', $ticket);
-        $ticket->load('category');
+        $ticket->load(['category', 'replies.user']);
 
         return view('tickets.show', compact('ticket'));
     }
