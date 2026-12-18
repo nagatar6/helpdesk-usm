@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\{User, Category, Ticket};
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class LatihanSeeder extends Seeder
 {
@@ -13,8 +14,14 @@ class LatihanSeeder extends Seeder
             'name' => 'Layanan Akademik Digital',
         ]);
 
-        $alya = User::where('email', 'alya@example.test')->firstOrFail();
-        $bima = User::where('email', 'bima@example.test')->firstOrFail();
+        $alya = User::firstOrCreate(
+            ['email' => 'alya@example.test'],
+            ['name' => 'Alya', 'password' => Hash::make('Latihan-123!')]
+        );
+        $bima = User::firstOrCreate(
+            ['email' => 'bima@example.test'],
+            ['name' => 'Bima', 'password' => Hash::make('Latihan-123!')]
+        );
 
         Ticket::updateOrCreate(
             [
